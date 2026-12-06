@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dentalni centar Osmijeh · Rijeka (primjer dema)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap">
+<style>
+  :root { --mint: #12a08a; --mint-d: #0b6e60; --mint-l: #e8f6f3; --ink: #0d2826; --mute: #5a706d; --line: #e3eeec; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: var(--ink); font: 400 16px/1.6 "Plus Jakarta Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+  img { display: block; width: 100%; object-fit: cover; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 56px 20px 14px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; }
+  .logo i { width: 30px; height: 30px; border-radius: 10px; background: var(--mint); display: grid; place-items: center; }
+  .logo i::after { content: ""; width: 12px; height: 8px; border: 2.5px solid #fff; border-top: 0; border-radius: 0 0 10px 10px; transform: translateY(-1px); }
+  .call { font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 99px; background: var(--mint-l); color: var(--mint-d); }
+  .hero { padding: 18px 20px 0; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 99px; background: var(--mint-l); color: var(--mint-d); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+  h1 { font-weight: 800; font-size: 46px; line-height: 1.02; letter-spacing: -0.045em; margin: 16px 0 14px; } h1 em { font-style: italic; font-weight: 600; color: var(--mint); }
+  .lead { color: var(--mute); }
+  .btn { display: block; text-align: center; margin-top: 22px; padding: 16px; border-radius: 16px; background: var(--mint); color: #fff; font-weight: 700; box-shadow: 0 14px 28px -14px rgba(18,160,138,.8); }
+  .btn--o { margin-top: 10px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); box-shadow: none; }
+  .heroimg { margin-top: 26px; position: relative; }
+  .heroimg img { height: 320px; border-radius: 26px; }
+  .float { position: absolute; left: 14px; bottom: -22px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: #fff; box-shadow: 0 18px 36px -18px rgba(13,40,38,.45); font-size: 13px; }
+  .float b { display: block; font-size: 15px; }
+  .float i { width: 42px; height: 38px; font-size: 13px; border-radius: 12px; background: var(--mint-l); display: grid; place-items: center; color: var(--mint); font-style: normal; font-weight: 800; }
+  section { padding: 76px 20px 0; }
+  .k { font-size: 13px; font-weight: 700; color: var(--mint); }
+  h2 { font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -0.04em; margin: 8px 0 18px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { padding: 18px 16px; border-radius: 20px; background: var(--mint-l); }
+  .card:nth-child(2) { background: #fff4e8; } .card:nth-child(3) { background: #eef1fb; } .card:nth-child(4) { background: #f3f6f2; }
+  .card svg { width: 30px; height: 30px; fill: none; stroke: var(--mint-d); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 16px; font-weight: 700; margin-top: 14px; letter-spacing: -0.02em; }
+  .card p { font-size: 13px; color: var(--mute); line-height: 1.45; margin-top: 4px; }
+  .doc img { height: 260px; border-radius: 24px; }
+  .doc p { color: var(--mute); }
+  .checks { display: grid; gap: 10px; margin-top: 18px; }
+  .checks li { list-style: none; display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: 15px; }
+  .checks li::before { content: ""; width: 24px; height: 24px; border-radius: 50%; flex: none; background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat; }
+  .hours { margin-top: 76px; background: var(--ink); color: #fff; padding: 56px 20px; border-radius: 32px 32px 0 0; }
+  .hours h2 { color: #fff; }
+  .hours .row { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .hours .row span { color: #9fc0bb; }
+  .hours img { margin-top: 24px; height: 200px; border-radius: 20px; }
+  .hours .btn { margin-top: 24px; }
+  footer { background: var(--ink); color: #7e9a96; padding: 10px 20px 120px; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<header><span class="logo"><i></i>Osmijeh</span><span class="call">051 000 000</span></header>
+<div class="hero">
+  <span class="pill">Primamo nove pacijente</span>
+  <h1>Zdrav osmijeh, <em>bez straha.</em></h1>
+  <p class="lead">Stomatologija u centru Rijeke. Bezbolni zahvati, jasne cijene unaprijed i termini i subotom.</p>
+  <span class="btn">Naručite se online</span>
+  <span class="btn btn--o">Pogledajte cjenik</span>
+  <div class="heroimg"><img src="../img/demo-dental.webp" alt="">
+    <div class="float"><i>0 €</i><div><b>Prvi pregled</b>besplatan uz RTG snimku</div></div></div>
+</div>
+<section>
+  <p class="k">Usluge</p>
+  <h2>Sve za vaš osmijeh na jednom mjestu</h2>
+  <div class="cards">
+    <div class="card"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><h3>Pregled i čišćenje</h3><p>Uklanjanje kamenca i poliranje</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><h3>Izbjeljivanje</h3><p>Do 8 nijansi svjetliji zubi</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><path d="M8 3c-2.5 0-4 2-4 4.5 0 3 1.5 5 2 8s1 5.5 2.5 5.5S10 17 12 17s2 4 3.5 4S17.5 18.5 18 15.5s2-5 2-8C20 5 18.5 3 16 3c-1.6 0-2.6 1-4 1S9.6 3 8 3z"/></svg><h3>Implantati</h3><p>Trajno rješenje, garancija 10 g.</p></div>
+    <div class="card"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M7 8v8M11 8v8M15 8v8"/></svg><h3>Nevidljivi aparatić</h3><p>Prozirne folije za ravne zube</p></div>
+  </div>
+</section>
+<section class="doc">
+  <p class="k">Naš tim</p>
+  <h2>Stomatolozi koji imaju vremena za vas</h2>
+  <img src="../img/dental-2.webp" alt="">
+  <ul class="checks"><li>Bezbolna anestezija</li><li>Cijena poznata prije zahvata</li><li>Plaćanje na rate</li></ul>
+</section>
+<div class="hours">
+  <p class="k" style="color:#6fd6c4">Radno vrijeme</p>
+  <h2>Ciottina 1, Rijeka</h2>
+  <div class="row">Pon – Pet<span>8:00 – 20:00</span></div>
+  <div class="row">Subota<span>8:00 – 13:00</span></div>
+  <img src="../img/dental-3.webp" alt="">
+  <span class="btn">Naručite se online</span>
+</div>
+<footer>© 2026 Dentalni centar Osmijeh · Rijeka</footer>
+</body>
+</html>
