@@ -473,3 +473,27 @@ section[id] { scroll-margin-top: 96px; }
   .biz { width: min(170px, 30%); }
   .biz__tabs small { display: none; }
 }
+
+/* =========================================================
+   COLOUR — the orange owns one region instead of scattering.
+   Hero disk → orange ticker seam → warm band behind the core
+   argument (free demo). Secondary text on the band is derived
+   from its hue. Ratios: ink 15.6, muted 6.4, small orange 5.4,
+   large orange 3.2 (large only), ink on orange 6.0.
+   ========================================================= */
+:root { --band: #fbe6d9; --band-line: #efcdb9; --tint: #fff3ec; }
+
+/* the seam */
+.ticker { background: var(--accent); border: 0; }
+.ticker span { color: #111214; }
+.ticker span::after { background: #111214; }
+
+/* the argument: full-bleed warm band, roles remapped for its hue */
+.sec--demo { position: relative; isolation: isolate; padding-bottom: clamp(72px, 9vw, 130px);
+  --muted: #6e4a3a; --line: var(--band-line); --accent-ink: #a8380a; --surface: #fff8f3; }
+.sec--demo::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); background: var(--band); }
+.sec--demo .flow::before { background: color-mix(in srgb, #6e4a3a 22%, transparent); }
+
+/* the recommendation: colour, not only a border */
+.tier--hot { background: var(--tint); }
+.tier--hot .tier__list { border-color: #f6d3bf; }
