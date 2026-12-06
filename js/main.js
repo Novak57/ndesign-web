@@ -122,12 +122,20 @@
 
   /* ---------- Mobile sticky CTA: after the hero, away while the form is on screen ---------- */
   var mcta = document.getElementById('mcta'), heroCtas = document.querySelector('.hero__ctas'), contact = document.getElementById('kontakt');
+  var foot = document.querySelector('.foot');
   function syncCta() {
     var past = heroCtas.getBoundingClientRect().bottom < 0;
     var c = contact.getBoundingClientRect(), atContact = c.top < innerHeight && c.bottom > 0;
-    mcta.classList.toggle('is-hidden', !past || atContact);
+    var atFoot = foot.getBoundingClientRect().top < innerHeight;
+    mcta.classList.toggle('is-hidden', !past || atContact || atFoot);
   }
   addEventListener('scroll', syncCta, { passive: true }); addEventListener('resize', syncCta); syncCta();
+
+  /* Mobile pricing carousel opens on the recommended package */
+  var tiersRow = document.querySelector('.tiers'), hot = document.querySelector('.tier--hot');
+  if (matchMedia('(max-width: 600px)').matches && tiersRow && hot) {
+    tiersRow.scrollLeft = hot.offsetLeft - (tiersRow.clientWidth - hot.clientWidth) / 2;
+  }
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
