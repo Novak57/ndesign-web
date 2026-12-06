@@ -4,31 +4,6 @@
   var root = document.documentElement;
   var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Version switcher (development preview only) ---------- */
-  var THEME_COLOR = { 1: '#f3f3f1', 2: '#f6f0e7', 3: '#ece5d8' };
-  var vButtons = document.querySelectorAll('.vswitch [data-v]');
-  function setVersion(v) {
-    if (!THEME_COLOR[v]) v = '1';
-    root.setAttribute('data-v', v);
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_COLOR[v]);
-    vButtons.forEach(function (b) {
-      var on = b.getAttribute('data-v') === v;
-      b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
-    });
-    try { localStorage.setItem('ndesign-v', v); } catch (e) {}
-  }
-  vButtons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var v = b.getAttribute('data-v');
-      history.replaceState(null, '', '?v=' + v + location.hash);
-      if (document.startViewTransition && !reduceMotion) document.startViewTransition(function () { setVersion(v); });
-      else setVersion(v);
-    });
-  });
-  var qv = new URLSearchParams(location.search).get('v');
-  if (!THEME_COLOR[qv]) { try { qv = localStorage.getItem('ndesign-v'); } catch (e) {} }
-  setVersion(THEME_COLOR[qv] ? qv : '1');
-
   /* Hero entrance */
   document.querySelector('.hero').classList.add('is-in');
 
