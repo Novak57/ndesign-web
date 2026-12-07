@@ -77,29 +77,35 @@
   var err = document.getElementById('formErr'), btn = document.getElementById('formBtn');
   var done = document.getElementById('formDone');
   function showDone(name, viaMail) {
-    document.getElementById('doneTitle').textContent = 'Hvala, ' + name + '!';
+    done.classList.toggle('is-pending', viaMail);
+    document.getElementById('doneTitle').textContent = viaMail ? 'Još samo jedan korak, ' + name : 'Hvala, ' + name + '!';
     document.getElementById('doneText').textContent = viaMail
       ? 'Otvorili smo vašu email aplikaciju s pripremljenom porukom, samo je pošaljite. Ako se ništa nije otvorilo, javite nam se na WhatsApp ili telefon.'
       : 'Upit je poslan. Javljamo se unutar 24 sata s prijedlogom i rokom za vaš demo.';
     form.hidden = true; done.hidden = false; done.focus();
   }
+  document.getElementById('doneAgain').addEventListener('click', function () {
+    form.reset(); done.hidden = true; form.hidden = false; form.ime.focus();
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = [];
     if (!form.ime.value.trim()) bad.push(form.ime);
-    if (!/^\S+@\S+\.\S+$/.test(form.email.value.trim())) bad.push(form.email);
-    [form.ime, form.email].forEach(function (f) { f.removeAttribute('aria-invalid'); });
+    var contactVal = form.kontakt.value.trim();
+    var isEmail = /^\S+@\S+\.\S+$/.test(contactVal), isPhone = (contactVal.replace(/\D/g, '').length >= 8) && /^[+\d\s()\/-]+$/.test(contactVal);
+    if (!isEmail && !isPhone) bad.push(form.kontakt);
+    [form.ime, form.kontakt].forEach(function (f) { f.removeAttribute('aria-invalid'); });
     if (bad.length) {
       bad.forEach(function (f) { f.setAttribute('aria-invalid', 'true'); });
       var msgs = [];
       if (bad.indexOf(form.ime) > -1) msgs.push('upišite ime ili naziv tvrtke');
-      if (bad.indexOf(form.email) > -1) msgs.push('provjerite email adresu (npr. ime@domena.hr)');
+      if (bad.indexOf(form.kontakt) > -1) msgs.push('upišite email (ime@domena.hr) ili broj mobitela (091 234 5678)');
       err.textContent = 'Još samo: ' + msgs.join(' i ') + '.';
       err.hidden = false; bad[0].focus(); return;
     }
     err.hidden = true;
     var name = form.ime.value.trim();
-    var body = 'Ime: ' + name + '\nEmail: ' + form.email.value + '\nPaket: ' + form.paket.value + '\n\n' + form.poruka.value;
+    var body = 'Ime: ' + name + '\nKontakt: ' + contactVal + '\nPaket: ' + form.paket.value + '\n\n' + form.poruka.value;
     var key = form.getAttribute('data-key');
     if (!key) {
       location.href = 'mailto:info@ndesign.hr?subject=' + encodeURIComponent('Zahtjev za besplatni demo: ' + form.paket.value) + '&body=' + encodeURIComponent(body);
@@ -108,7 +114,7 @@
     btn.disabled = true; btn.classList.add('is-loading'); btn.querySelector('span').textContent = 'Šaljemo…';
     fetch(form.getAttribute('data-endpoint'), {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ access_key: key, subject: 'Zahtjev za besplatni demo: ' + form.paket.value, name: name, email: form.email.value, paket: form.paket.value, message: form.poruka.value })
+      body: JSON.stringify({ access_key: key, subject: 'Zahtjev za besplatni demo: ' + form.paket.value, name: name, kontakt: contactVal, email: isEmail ? contactVal : undefined, telefon: isPhone ? contactVal : undefined, paket: form.paket.value, message: form.poruka.value })
     }).then(function (r) { return r.json(); }).then(function (res) {
       if (!res.success) throw new Error('send failed');
       showDone(name, false);
@@ -124,17 +130,24 @@
   var mcta = document.getElementById('mcta'), heroCtas = document.querySelector('.hero__ctas'), contact = document.getElementById('kontakt');
   var foot = document.querySelector('.foot');
   function syncCta() {
-    var past = heroCtas.getBoundingClientRect().bottom < 0;
     var c = contact.getBoundingClientRect(), atContact = c.top < innerHeight && c.bottom > 0;
     var atFoot = foot.getBoundingClientRect().top < innerHeight;
-    mcta.classList.toggle('is-hidden', !past || atContact || atFoot);
+    mcta.classList.toggle('is-hidden', atContact || atFoot);
   }
   addEventListener('scroll', syncCta, { passive: true }); addEventListener('resize', syncCta); syncCta();
 
-  /* Mobile pricing carousel opens on the recommended package */
-  var tiersRow = document.querySelector('.tiers'), hot = document.querySelector('.tier--hot');
-  if (matchMedia('(max-width: 600px)').matches && tiersRow && hot) {
-    tiersRow.scrollLeft = hot.offsetLeft - (tiersRow.clientWidth - hot.clientWidth) / 2;
+  /* Nav marks the section in view */
+  var navLinks = document.querySelectorAll('.nav__links a');
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        navLinks.forEach(function (a) {
+          if (a.getAttribute('href') === '#' + en.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
   }
 
   document.getElementById('year').textContent = new Date().getFullYear();
