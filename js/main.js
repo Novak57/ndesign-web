@@ -16,53 +16,86 @@
   var tabs = document.querySelectorAll('.biz__tabs button'), bizBox = document.querySelector('.biz');
   var rotUrl = document.getElementById('rotUrl'), now = document.getElementById('bizNow'), play = document.getElementById('bizPlay');
   var art = document.querySelector('.hero__art');
-  var STEP = 4200, ri = 0, pinned = false, hovering = false;
+  var STEP = 4200, ri = 0, pinned = false, paused = false;
+  var timer = null, startedAt = 0, remaining = STEP, swapTimer = null;
+  bizBox.style.setProperty('--step', STEP + 'ms');
 
+  /* preload every screenshot once the page is idle, so a switch never shows a blank screen */
   function loadScreen(i) {
     var img = screens[i].querySelector('img[data-src]');
     if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+    return screens[i].querySelector('img');
   }
+  addEventListener('load', function () {
+    var idle = window.requestIdleCallback || function (f) { setTimeout(f, 600); };
+    idle(function () { for (var i = 1; i < screens.length; i++) loadScreen(i); });
+  });
+
+  function restart(el) { el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on'); }
+
   function goBiz(n) {
     if (n === ri) return;
-    loadScreen(n); loadScreen((n + 1) % screens.length);
+    loadScreen(n);
+    words.forEach(function (w, i) { w.classList.toggle('is-out', i === ri); w.classList.toggle('is-on', i === n); });
+    screens.forEach(function (s, i) { s.classList.toggle('is-on', i === n); });
+    tabs.forEach(function (t, i) { t.classList.toggle('is-on', i === n); t.setAttribute('aria-pressed', String(i === n)); });
     var prev = words[ri];
-    prev.classList.remove('is-on'); prev.classList.add('is-out');
-    setTimeout(function () { prev.classList.remove('is-out'); }, 600);
-    screens[ri].classList.remove('is-on');
-    tabs[ri].classList.remove('is-on'); tabs[ri].setAttribute('aria-pressed', 'false');
+    setTimeout(function () { if (!prev.classList.contains('is-on')) prev.classList.remove('is-out'); }, 600);
     ri = n;
-    words[ri].classList.add('is-on'); screens[ri].classList.add('is-on');
-    tabs[ri].classList.add('is-on'); tabs[ri].setAttribute('aria-pressed', 'true');
+    clearTimeout(swapTimer);
     now.classList.add('is-swap'); rotUrl.parentNode.style.opacity = 0;
-    setTimeout(function () {
+    swapTimer = setTimeout(function () {
       now.innerHTML = '<b>' + tabs[ri].querySelector('b').textContent + '</b> ' + tabs[ri].querySelector('small').textContent;
       now.classList.remove('is-swap');
       rotUrl.textContent = urls[ri]; rotUrl.parentNode.style.opacity = 1;
     }, 250);
   }
+
+  /* one timer drives the rotation; the progress bar and the switch always agree */
+  function schedule(ms) {
+    clearTimeout(timer);
+    if (pinned || paused) return;
+    remaining = ms; startedAt = Date.now();
+    timer = setTimeout(function () {
+      if (document.hidden) { schedule(STEP); return; }
+      goBiz((ri + 1) % screens.length);
+      schedule(STEP);
+    }, ms);
+  }
   function setPinned(p) {
     pinned = p;
     bizBox.classList.toggle('is-pinned', p);
     play.hidden = !p;
+    if (p) clearTimeout(timer);
+  }
+  function setPaused(p) {
+    if (p === paused) return;
+    paused = p;
+    bizBox.classList.toggle('is-paused', p);
+    if (p) { clearTimeout(timer); remaining = Math.max(0, remaining - (Date.now() - startedAt)); }
+    else schedule(remaining);
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { setPinned(true); goBiz(i); });
   });
-  play.addEventListener('click', function () { setPinned(false); goBiz((ri + 1) % screens.length); });
-  function pause(p) { hovering = p; bizBox.classList.toggle('is-paused', p); }
-  art.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pause(true); });
-  art.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') pause(false); });
-  art.addEventListener('focusin', function () { pause(true); });
-  art.addEventListener('focusout', function () { pause(false); });
+  play.addEventListener('click', function () {
+    setPinned(false);
+    goBiz((ri + 1) % screens.length);
+    restart(tabs[ri]);
+    schedule(STEP);
+  });
+  /* tapping the phone shows the next example (and pins it), like the tabs */
+  document.querySelector('.phone').addEventListener('click', function () { setPinned(true); goBiz((ri + 1) % screens.length); });
+  art.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') setPaused(true); });
+  art.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') setPaused(false); });
+  art.addEventListener('focusin', function () { setPaused(true); });
+  art.addEventListener('focusout', function (e) { if (!art.contains(e.relatedTarget)) setPaused(false); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !pinned && !paused) { restart(tabs[ri]); schedule(STEP); } });
 
   var fixScr = parseInt(new URLSearchParams(location.search).get('ekran'), 10);
   if (fixScr >= 0 && fixScr < screens.length) { setPinned(true); goBiz(fixScr); }
   else if (reduceMotion) setPinned(true);
-  loadScreen(1);
-  setInterval(function () {
-    if (pinned || hovering || document.hidden) return;
-    goBiz((ri + 1) % screens.length);
-  }, STEP);
+  else schedule(STEP);
 
   /* ---------- Package buttons preselect the form ---------- */
   var form = document.getElementById('form');

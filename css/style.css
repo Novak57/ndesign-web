@@ -106,8 +106,10 @@ input, select, textarea { caret-color: var(--accent); }
 .biz__tabs button:hover b { color: var(--ink); }
 .biz__tabs button.is-on b { color: var(--ink); font-weight: 600; }
 .biz__tabs button.is-on small { opacity: 1; max-height: 1.6em; }
-.biz__tabs button.is-on i { animation: fillY 4.2s linear both; }
+.biz__tabs button.is-on i { animation: fillY var(--step, 4.2s) linear both; }
 .biz.is-pinned .biz__tabs button.is-on i, .biz.is-paused .biz__tabs button.is-on i { animation-play-state: paused; }
+.hero__art:has(.biz.is-paused) .pscr.is-on img { animation-play-state: paused; }
+.phone { cursor: pointer; }
 .biz.is-pinned .biz__tabs button.is-on i { animation: none; transform: none; }
 @keyframes fillY { to { transform: scaleY(1); } }
 @keyframes fillX { to { transform: scaleX(1); } }
@@ -473,4 +475,32 @@ section[id] { scroll-margin-top: 96px; }  /* anchors clear the sticky nav */
   .tiers { grid-template-columns: 1fr 1fr; }
   .tier--custom { grid-column: 1 / -1; }
   .costs { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* hero headline always fits its column: the longest word ("vaše apartmane.")
+   is ~7.4em wide, so the size follows the column width, never the phone */
+.hero__text { position: relative; z-index: 2; container-type: inline-size; }
+@media (min-width: 601px) { .hero__title { font-size: min(6rem, 12.4cqi); } }
+
+/* phone: the whole hero (headline, lead, phone, example caption, switcher)
+   fits the first screen above the sticky bar; phone size follows the visible height */
+@media (max-width: 600px) {
+  .hero { padding-top: 28px; }
+  .hero__title { font-size: clamp(2rem, 9.4vw, 2.6rem); }
+  .hero__lead { max-width: none; margin-top: 10px; font-size: .98rem; line-height: 1.5; }
+  .hero__art { margin-top: 18px; }
+  .phone { width: clamp(128px, calc((100svh - 460px) * .4737), 210px); border-radius: 34px; padding: 7px; }
+  .phone__screen { border-radius: 28px; }
+  .art::before { width: min(64vw, calc(100svh - 430px), 280px); }
+  .biz { margin-top: 12px; }
+  .biz__note { display: none; }
+  .biz__now::after { content: " · primjer"; color: var(--muted); }
+}
+/* keep "za" on the line with the changing word */
+.rot { display: inline-grid; vertical-align: top; }
+@media (min-width: 601px) { .hero__title { font-size: min(5.6rem, 10.6cqi); } }
+/* short phones (iPhone SE and similar): drop the lead so the switcher stays above the bar */
+@media (max-width: 600px) and (max-height: 700px) {
+  .hero__lead { display: none; }
+  .phone { width: clamp(110px, calc((100svh - 400px) * .4737), 210px); }
 }
