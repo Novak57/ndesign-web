@@ -16,6 +16,7 @@
   var tabs = document.querySelectorAll('.biz__tabs button'), bizBox = document.querySelector('.biz');
   var rotUrl = document.getElementById('rotUrl'), now = document.getElementById('bizNow'), play = document.getElementById('bizPlay');
   var art = document.querySelector('.hero__art');
+  var msg = document.querySelector('.msg'), msgUrl = document.getElementById('msgUrl');
   var STEP = 4200, ri = 0, pinned = false, paused = false;
   var timer = null, startedAt = 0, remaining = STEP, swapTimer = null;
   bizBox.style.setProperty('--step', STEP + 'ms');
@@ -48,6 +49,7 @@
       now.innerHTML = '<b>' + tabs[ri].querySelector('b').textContent + '</b> ' + tabs[ri].querySelector('small').textContent;
       now.classList.remove('is-swap');
       rotUrl.textContent = urls[ri]; rotUrl.parentNode.style.opacity = 1;
+      msgUrl.textContent = urls[ri]; msg.classList.remove('is-pop'); void msg.offsetWidth; msg.classList.add('is-pop');
     }, 250);
   }
 
